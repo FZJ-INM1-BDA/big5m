@@ -1,0 +1,16 @@
+BIG5M (big5-napari)
+Copyright 2026 Institute of Neuroscience and Medicine (INM-1),
+Forschungszentrum Jülich GmbH
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party assets in big5_napari/resources/ - the EBRAINS logo and the data
+tables - are described, with their sources and status, in
+big5_napari/resources/PROVENANCE.md.
+
+The installers for Windows and macOS bundle a Python environment with the
+packages BIG5M depends on, among them napari, Qt and PyQt5, NumPy, SciPy,
+nibabel, nilearn and siibra. Each keeps its own licence; their licence files
+are installed alongside them. PyQt5 is licensed under the GNU General Public
+License v3, so an installer as a whole is distributed under the GPL v3; the
+source code of this program remains available under the Apache License 2.0.

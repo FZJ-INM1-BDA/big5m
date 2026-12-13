@@ -1,0 +1,81 @@
+# Build the BIG5M installers; on a tag v*, attach them to the GitHub release.
+name: installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  channel:
+    name: conda packages (noarch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: packaging/build-env.yml
+          cache-environment: true
+      - run: packaging/build.sh channel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: conda-channel
+          path: build/conda-channel/noarch/
+
+  installer:
+    name: installer (${{ matrix.name }})
+    needs: channel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          - name: macOS arm64
+            os: macos-15
+          # Intel Macs, when wanted:
+          # - name: macOS x86_64
+          #   os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: packaging/build-env.yml
+          cache-environment: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: conda-channel
+          path: build/conda-channel/noarch
+      - run: packaging/build.sh installer
+
+      - name: Install silently and check (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          exe=$(ls build/installers/*.exe)
+          target="$(cygpath -w "$RUNNER_TEMP/big5m")"
+          cmd.exe //c "start /wait $(cygpath -w "$exe") /S /D=$target"
+          "$RUNNER_TEMP/big5m/python.exe" packaging/smoke_test.py
+      - name: Install silently and check (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          installer -pkg build/installers/*.pkg -target CurrentUserHomeDirectory
+          "$HOME/Library/BIG5M/bin/python" packaging/smoke_test.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-${{ runner.os }}-${{ runner.arch }}
+          path: build/installers/BIG5M-*
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: build/installers/BIG5M-*
+          draft: true

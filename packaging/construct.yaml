@@ -1,0 +1,61 @@
+# constructor recipe for the BIG5M installers (Windows .exe, macOS .pkg).
+# Run through packaging/build.sh, which sets BIG5M_VERSION and BIG5M_CHANNEL.
+name: BIG5M
+version: {{ environ["BIG5M_VERSION"] }}
+company: Institute of Neuroscience and Medicine (INM-1), Forschungszentrum Jülich
+
+channels:
+  - {{ environ["BIG5M_CHANNEL"] }}
+  - conda-forge
+
+specs:
+  - python 3.11.*
+  - big5-napari {{ environ["BIG5M_VERSION"] }}
+  - napari 0.8.*
+  - pyqt 5.15.*
+  - numpy 1.26.*
+  - menuinst >=2.1
+
+menu_packages:
+  - big5-napari
+
+installer_filename: BIG5M-{{ environ["BIG5M_VERSION"] }}-Windows-x86_64.exe  # [win]
+installer_filename: BIG5M-{{ environ["BIG5M_VERSION"] }}-macOS-arm64.pkg  # [osx and arm64]
+installer_filename: BIG5M-{{ environ["BIG5M_VERSION"] }}-macOS-x86_64.pkg  # [osx and not arm64]
+installer_type: exe  # [win]
+installer_type: pkg  # [osx]
+
+# Shown by the macOS installer instead of constructor's default text.
+readme_text: |
+  BIG5M relates MRI and PET maps to BigBrain histology, as a plugin of the
+  napari image viewer.
+
+  The installer puts a self-contained program into ~/Library/BIG5M and the
+  app BIG5M into the folder Applications in your home folder. It does not
+  change your PATH, your shell settings or any Python or conda installation
+  you already have. Administrator rights are not needed.
+
+  To uninstall, delete ~/Library/BIG5M and the app BIG5M.
+
+license_file: ../LICENSE
+icon_image: icons/big5m.png
+
+# A self-contained program: it leaves the user's own Python and conda alone.
+initialize_conda: false
+initialize_by_default: false
+register_python: false
+register_python_default: false
+check_path_spaces: false
+
+# Windows: for the current user, no administrator rights.
+default_prefix: "%LOCALAPPDATA%\\BIG5M"  # [win]
+default_prefix_domain_user: "%LOCALAPPDATA%\\BIG5M"  # [win]
+
+# macOS: for the current user only, into ~/Library/BIG5M; the app goes to
+# ~/Applications.
+default_location_pkg: Library  # [osx]
+pkg_name: BIG5M  # [osx]
+pkg_domains:  # [osx]
+  enable_anywhere: false  # [osx]
+  enable_currentUserHome: true  # [osx]
+  enable_localSystem: false  # [osx]

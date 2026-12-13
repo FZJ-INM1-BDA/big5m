@@ -1,0 +1,8 @@
+# Tools that build the BIG5M installers; see packaging/build.sh.
+name: big5m-build
+channels:
+  - conda-forge
+dependencies:
+  - constructor 3.17.*
+  - rattler-build
+  - menuinst >=2.1

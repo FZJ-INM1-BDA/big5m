@@ -1,0 +1,37 @@
+# virtual environments
+venv/
+.venv/
+env/
+
+# python bytecode / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# jupyter
+.ipynb_checkpoints/
+
+# warping output
+warped/
+
+# downloaded templates and derived masks (data, not code)
+icbm/
+tissue_masks/
+
+# staging area mirroring the data proxy bucket
+upload/
+
+# project reports and deliverables (Word), not part of the code
+*.docx
+
+# drafts of the bucket's index.yaml files (tools/draft_index.py)
+index_drafts/
+
+# local copies of the bucket folders (5M_v1, 5M_v2, histology), each with its index.yaml
+maps/
+
+# Claude Code: personal instructions and session data, local only
+CLAUDE.local.md
+.claude/

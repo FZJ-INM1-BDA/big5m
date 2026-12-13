@@ -1,0 +1,18 @@
+name: big5-napari
+contributions:
+  commands:
+    - id: big5-napari.read_nifti
+      title: Read NIfTI files
+      python_name: big5_napari.readers:get_nifti_reader
+    - id: big5-napari.input
+      python_name: big5_napari.widgets:InputBrowser
+      title: "BIG5M"
+  widgets:
+    - command: big5-napari.input
+      display_name: "BIG5M"
+  readers:
+    - command: big5-napari.read_nifti
+      filename_patterns:
+      - '*.nii'
+      - '*.nii.gz'
+      accepts_directories: false

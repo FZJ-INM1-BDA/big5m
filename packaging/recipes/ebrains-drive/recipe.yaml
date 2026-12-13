@@ -1,0 +1,33 @@
+# Repackages the pure-Python wheel from PyPI: ebrains-drive is not on conda-forge.
+context:
+  version: "0.9.0"
+
+package:
+  name: ebrains-drive
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/7f/75/9f966dcf4aef28b1753258708af8aa3677ff71e19f453e9eac598366d44b/ebrains_drive-${{ version }}-py3-none-any.whl
+  sha256: 94f72534572f4750e3c8c6b03d45d638c0a2d1369b60dc68e390852afc34d806
+  file_name: ebrains_drive-${{ version }}-py3-none-any.whl
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - ${{ PYTHON }} -m pip install ebrains_drive-${{ version }}-py3-none-any.whl --no-deps --no-build-isolation -vv
+    # pip records the local build path; it means nothing once installed.
+    - ${{ PYTHON }} -c "import glob, os; [os.remove(p) for p in glob.glob(os.path.join(os.environ['SP_DIR'], '*.dist-info', 'direct_url.json'))]"
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+  run:
+    - python >=3.10
+    - ebrains-storage >=0.9.0
+
+about:
+  homepage: https://github.com/HumanBrainProject/ebrains-storage
+  license: Apache-2.0
+  summary: Python client for the EBRAINS Drive (compatibility name)

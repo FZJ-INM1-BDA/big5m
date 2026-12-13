@@ -1,0 +1,78 @@
+# How volumes are shown, per role. Read by big5_napari/display.py.
+#
+# Rules are read top to bottom. `match` is a regular expression searched in
+# the file name. Each property comes from the first matching rule that sets
+# it, so general rules sit at the end and fill in defaults.
+#
+#   name       label in the dropdown and the layer title; {group} inserts a
+#              named group from `match`, {group:roman} as a Roman numeral
+#   colormap   any napari colormap
+#   contrast   volume: one window for the whole volume
+#              slice:  the window follows the shown section
+#   rendering  napari 3D rendering, e.g. mip (brightest along the ray) or
+#              minip (darkest)
+#   range      fixed contrast limits [low, high]; otherwise the robust
+#              range of the data
+#   default    true: the list starts on the first file this rule matches,
+#              rather than on the first file of all
+
+histology:
+  # Laminar thickness from Wagstyl et al. (2020), big5-tools: tools/bigbrain_layer_maps.py
+  - match: 'bigbrain-layers_thickness-total_'
+    name: Cortical thickness (mm)
+  - match: 'bigbrain-layers_layer(?P<layer>\d)-thickness_'
+    name: Layer {layer:roman} thickness (mm)
+  - match: 'bigbrain-layers_layer(?P<layer>\d)-fraction_'
+    name: Layer {layer:roman} fraction
+  - match: 'bigbrain-layers_'
+    colormap: magma
+    contrast: volume
+    rendering: mip
+
+  # BigBrain staining, warped to ICBM (big5-tools: tools/warp_bigbrain_to_mni.py)
+  - match: 'bigbrain_(?P<whole>\d+)p(?P<part>\d+)mm'
+    name: BigBrain {whole}.{part} mm
+    default: true
+  # Anything else is taken to be staining: white background, so gray_r draws
+  # it dark on dark like the maps, and minip finds the tissue in 3D. Its
+  # useful range differs from section to section.
+  - match: ''
+    colormap: gray_r
+    contrast: slice
+    rendering: minip
+
+5m:
+  # The maps in the bucket now: earlier maps on the 2009c grid, named by
+  # what they hold (big5-tools: tools/warp_5m_to_icbm2009c.py, OLD_MAPS).
+  - match: '^T1w_T2w_ratio\.'
+    name: T1w/T2w ratio (myelin)
+    default: true
+  - match: '^FA\.'
+    name: Fractional anisotropy (FA)
+  - match: '^MD\.'
+    name: Mean diffusivity (MD)
+  - match: '^ReHo\.'
+    name: Regional homogeneity (ReHo)
+  - match: '^fALFF\.'
+    name: Low-frequency fluctuations (fALFF)
+  - match: '^K1_'
+    name: PET K1, tracer delivery
+  - match: '^K2_'
+    name: PET k2, tracer washout
+  - match: '^K3_'
+    name: PET k3, tracer trapping
+  - match: '^Ki_'
+    name: PET Ki, net influx
+
+  # The 5M atlas maps as the warp tool writes them.
+  - match: '_res-1_T1wT2wRatio'
+    name: T1w/T2w ratio
+    default: true
+  - match: '_res-1_(?P<metric>[^_]+)_(?P<model>DTI|NODDI)\.'
+    name: '{metric} ({model})'
+  - match: '_res-1_(?P<metric>[^_.]+)\.'
+    name: '{metric}'
+  - match: ''
+    colormap: magma
+    contrast: volume
+    rendering: mip

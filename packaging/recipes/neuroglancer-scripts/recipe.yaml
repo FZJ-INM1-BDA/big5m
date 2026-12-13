@@ -1,0 +1,39 @@
+# Repackages the pure-Python wheel from PyPI: neuroglancer-scripts is not on conda-forge.
+context:
+  version: "1.2.0"
+
+package:
+  name: neuroglancer-scripts
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/90/37/c5f5036b7c1b0cb62892d96769baf082cca7c9aa89d79db3cccfe7c9c072/neuroglancer_scripts-${{ version }}-py3-none-any.whl
+  sha256: b9dccdba74d2c10504b0863a1c3f419201c7e84ff3b69211cb07b81fa58b1f43
+  file_name: neuroglancer_scripts-${{ version }}-py3-none-any.whl
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - ${{ PYTHON }} -m pip install neuroglancer_scripts-${{ version }}-py3-none-any.whl --no-deps --no-build-isolation -vv
+    # pip records the local build path; it means nothing once installed.
+    - ${{ PYTHON }} -c "import glob, os; [os.remove(p) for p in glob.glob(os.path.join(os.environ['SP_DIR'], '*.dist-info', 'direct_url.json'))]"
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+  run:
+    - python >=3.10
+    - nibabel >=2
+    - numpy >=1.17
+    - pillow >=1.1.6
+    - requests >=2
+    - scikit-image
+    - tqdm >=4.29,<5
+    - imagecodecs
+
+about:
+  homepage: https://github.com/HumanBrainProject/neuroglancer-scripts
+  license: MIT
+  summary: Conversion of images to the Neuroglancer pre-computed format

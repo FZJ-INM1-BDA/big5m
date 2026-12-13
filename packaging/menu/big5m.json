@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "$id": "https://schemas.conda.io/menuinst-1.schema.json",
+  "menu_name": "BIG5M",
+  "menu_items": [
+    {
+      "name": "BIG5M",
+      "description": "Relate MRI and PET maps to BigBrain histology",
+      "icon": "{{ MENU_DIR }}/big5m.{{ ICON_EXT }}",
+      "command": ["{{ PYTHON }}", "-m", "big5_napari"],
+      "activate": true,
+      "terminal": false,
+      "platforms": {
+        "win": {
+          "command": ["{{ PYTHONW }}", "-m", "big5_napari"],
+          "desktop": true
+        },
+        "osx": {
+          "CFBundleName": "BIG5M",
+          "CFBundleDisplayName": "BIG5M",
+          "CFBundleIdentifier": "de.fz-juelich.inm1.big5m"
+        },
+        "linux": {
+          "Categories": ["Science", "Graphics"]
+        }
+      }
+    },
+    {
+      "name": "BIG5M - Check EBRAINS sign-in",
+      "description": "Diagnose the EBRAINS sign-in and the access to the data",
+      "icon": "{{ MENU_DIR }}/big5m.{{ ICON_EXT }}",
+      "command": ["{{ PYTHON }}", "-m", "big5_napari", "--check-login"],
+      "activate": true,
+      "terminal": true,
+      "platforms": {
+        "win": {
+          "command": ["cmd.exe", "/K", "{{ PYTHON }}", "-m", "big5_napari", "--check-login"],
+          "terminal": false,
+          "desktop": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# big5-napari from this repository, with the menu entry the installers create.
+# The version comes from setup.cfg, passed in by packaging/build.sh.
+context:
+  version: ${{ env.get("BIG5M_VERSION", default="0.0.0") }}
+
+package:
+  name: big5-napari
+  version: ${{ version }}
+
+source:
+  path: ../../..
+  use_gitignore: true
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+    - ${{ PYTHON }} -c "import glob, os; [os.remove(p) for p in glob.glob(os.path.join(os.environ['SP_DIR'], '*.dist-info', 'direct_url.json'))]"
+    - ${{ PYTHON }} -c "import shutil, pathlib, os; m = pathlib.Path(os.environ['PREFIX'], 'Menu'); m.mkdir(exist_ok=True); r = pathlib.Path(os.environ['RECIPE_DIR'], '..', '..'); shutil.copy(r / 'menu' / 'big5m.json', m); [shutil.copy(p, m) for p in (r / 'icons').glob('big5m.*') if p.suffix != '.svg']"
+  python:
+    entry_points:
+      - big5-napari = big5_napari.__main__:main
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools
+    - wheel
+  run:
+    - python >=3.10
+    - napari >=0.8,<0.9
+    - pyqt 5.15.*
+    - qtpy
+    - matplotlib-base
+    - nibabel
+    - numpy <2
+    - scipy
+    - nilearn
+    - pyyaml
+    - siibra
+
+about:
+  homepage: https://github.com/FZJ-INM1-BDA/big5m
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - NOTICE
+  summary: "BIG5M: relate MRI and PET maps to BigBrain histology in napari"
